@@ -65,12 +65,20 @@
             termResetConfirm: 'Isso resetará seu progresso e os temas voltarão a ficar bloqueados, isso está certo? (S / N)',
             termResetPromptInvalid: 'Responda com S (Sim) ou N (Não).',
             termResetCancelled: 'Operação cancelada.',
-            matrixPrompt: 'A escolha é sua. Qual pílula você vai tomar?',
+            matrixPrompt: 'A escolha é sua.',
             matrixBlueBtn: 'Azul',
             matrixRedBtn: 'Vermelho',
-            matrixTimeoutQuote: 'Eu só posso lhe mostrar a porta. Você é quem tem que atravessá-la. O sistema decidiu por você.',
+            matrixTimeoutQuote: 'Eu só posso lhe mostrar a porta. Você é quem tem que atravessá-la.',
             termResetDone: 'Progresso de desbloqueio dos temas resetado para o padrão.',
             termUnknown: 'Comando não encontrado. Digite help.',
+            authAuthenticating: 'Autenticando...',
+            authAlreadyLogged: "[OK] Sessão administrativa já está ativa. Digite 'admin' para abrir o painel ou 'logout' para sair.",
+            authSuccessPrefix: '[OK] Sessão iniciada como',
+            authSuccessSuffix: "Digite 'admin' para abrir o painel.",
+            authFailedPrefix: '[ERRO] Falha na autenticação:',
+            adminDenied: "[ERRO] Acesso negado. Execute 'login' primeiro.",
+            adminOpened: '[OK] Painel administrativo aberto.',
+            logoutDone: '[OK] Sessão administrativa encerrada.',
             robcoPassReq: 'Senha Necessária',
             robcoAttempts: 'Tentativas Restantes:',
             robcoDenied: '> Acesso negado.',
@@ -137,12 +145,20 @@
             termResetConfirm: 'This will reset your progress and all themes will be locked again, is that okay? (Y / N)',
             termResetPromptInvalid: 'Please reply with Y (Yes) or N (No).',
             termResetCancelled: 'Operation cancelled.',
-            matrixPrompt: 'The choice is yours. Which pill do you take?',
+            matrixPrompt: 'The choice is yours.',
             matrixBlueBtn: 'Blue',
             matrixRedBtn: 'Red',
-            matrixTimeoutQuote: "I can only show you the door. You're the one that has to walk through it. The system has chosen for you.",
+            matrixTimeoutQuote: "I can only show you the door. You're the one that has to walk through it.",
             termResetDone: 'Theme unlock progress has been reset to default.',
             termUnknown: 'Command not found. Type help.',
+            authAuthenticating: 'Authenticating...',
+            authAlreadyLogged: "[OK] Admin session is already active. Type 'admin' to open the panel or 'logout' to sign out.",
+            authSuccessPrefix: '[OK] Signed in as',
+            authSuccessSuffix: "Type 'admin' to open the panel.",
+            authFailedPrefix: '[ERROR] Authentication failed:',
+            adminDenied: "[ERROR] Access denied. Run 'login' first.",
+            adminOpened: '[OK] Admin panel opened.',
+            logoutDone: '[OK] Admin session closed.',
             robcoPassReq: 'Password Required',
             robcoAttempts: 'Attempts Remaining:',
             robcoDenied: '> Entry denied.',
@@ -311,6 +327,59 @@
     let pendingMatrixChoice = false;
     let matrixChoiceTimer = null;
     let matrixForceCloseTimer = null;
+    let currentGhostSuggestion = '';
+
+    // Estados de Autenticação Admin
+    let authStep = null; // null | 'email' | 'password'
+    let pendingAuthEmail = '';
+    let isAdminSession = false;
+
+    // Camada de prévia inline (ghost text) ao redor do #terminal-input
+    const inputWrap = document.createElement('div');
+    inputWrap.className = 'terminal-input-wrap';
+    terminalInput.parentNode.insertBefore(inputWrap, terminalInput);
+    inputWrap.appendChild(terminalInput);
+
+    const ghostOverlay = document.createElement('span');
+    ghostOverlay.className = 'terminal-ghost';
+    ghostOverlay.setAttribute('aria-hidden', 'true');
+
+    const ghostTypedSpan = document.createElement('span');
+    ghostTypedSpan.className = 'terminal-ghost-typed';
+
+    const ghostHintSpan = document.createElement('span');
+    ghostHintSpan.className = 'terminal-ghost-hint';
+
+    ghostOverlay.appendChild(ghostTypedSpan);
+    ghostOverlay.appendChild(ghostHintSpan);
+    inputWrap.appendChild(ghostOverlay);
+
+    function updateGhostPreview() {
+        const val = terminalInput.value;
+        if (!val || !window.TerminalFS || pendingMatrixChoice || pendingThemeReset || robcoGame || authStep) {
+            currentGhostSuggestion = '';
+            ghostTypedSpan.textContent = '';
+            ghostHintSpan.textContent = '';
+            return;
+        }
+
+        const suggestion = window.TerminalFS.getSuggestion(val, {
+            lang: currentLang,
+            unlockedThemes,
+            isAdmin: isAdminSession
+        });
+
+        if (suggestion && suggestion.length > val.length && suggestion.startsWith(val)) {
+            currentGhostSuggestion = suggestion;
+            ghostTypedSpan.textContent = val;
+            ghostHintSpan.textContent = suggestion.slice(val.length);
+        } else {
+            currentGhostSuggestion = '';
+            ghostTypedSpan.textContent = '';
+            ghostHintSpan.textContent = '';
+        }
+        ghostOverlay.scrollLeft = terminalInput.scrollLeft;
+    }
 
     // --- Relógio ao vivo do Rio de Janeiro (GMT-3) ---
     function updateRioClock() {
@@ -714,14 +783,25 @@
         return themeLabels[themeName] || themeName;
     }
 
-    function updateTerminalChrome(themeName) {
+    function updateTerminalChrome(themeName = htmlEl.getAttribute('data-theme')) {
         if (!terminalTitle || !terminalPrompt) return;
+        if (authStep === 'email') {
+            terminalPrompt.textContent = 'Email:';
+            return;
+        }
+        if (authStep === 'password') {
+            terminalPrompt.textContent = 'Password:';
+            return;
+        }
         if (themeName === 'fallout') {
             terminalTitle.textContent = 'ROBCO INDUSTRIES (TM) TERMLINK';
             terminalPrompt.textContent = '>';
         } else {
-            terminalTitle.textContent = 'vixtormln@portfolio:~';
-            terminalPrompt.textContent = '$';
+            const user = isAdminSession ? 'root' : 'vixtormln';
+            const symbol = isAdminSession ? '#' : '$';
+            const path = window.TerminalFS ? window.TerminalFS.getDisplayPath() : '~';
+            terminalTitle.textContent = `${user}@portfolio:${path}`;
+            terminalPrompt.textContent = `${path}${symbol}`;
         }
     }
 
@@ -768,6 +848,7 @@
         localStorage.removeItem(UNLOCKED_KEY);
         refreshLockedCards();
         applyTheme('default');
+        updateGhostPreview();
         showToast(translations[currentLang].resetThemesToast);
     }
 
@@ -873,6 +954,7 @@
         if (!triviaModal.hidden) {
             renderTriviaModal(triviaModalCategory);
         }
+        updateGhostPreview();
     }
 
     langBtn.addEventListener('click', () => {
@@ -883,10 +965,15 @@
     function resetTerminalOutput() {
         robcoGame = null;
         pendingThemeReset = false;
+        authStep = null;
+        pendingAuthEmail = '';
+        terminalInput.type = 'text';
         clearMatrixChoiceState();
         terminalOutput.innerHTML = '';
         appendTerminalLine(translations[currentLang].termWelcome, 'muted');
         terminalInput.placeholder = 'help';
+        updateTerminalChrome();
+        updateGhostPreview();
     }
 
     function handleMatrixPillChoice(pill) {
@@ -919,6 +1006,7 @@
     function showMatrixPillPrompt() {
         const t = translations[currentLang];
         clearMatrixChoiceState();
+        updateGhostPreview();
         terminalOutput.innerHTML = '';
         pendingMatrixChoice = true;
         terminalWindow.classList.add('is-matrix-choice');
@@ -1019,6 +1107,7 @@
             ]);
             robcoGame = null;
             terminalInput.placeholder = 'help';
+            updateGhostPreview();
             return;
         }
 
@@ -1040,6 +1129,7 @@
                 } else if (robcoGame === session) {
                     robcoGame = null;
                     terminalInput.placeholder = 'help';
+                    updateGhostPreview();
                 }
             }, 1500);
             return;
@@ -1182,16 +1272,18 @@
         updateRobcoAttemptsUI(session);
         setRobcoFeedback(session, [{ text: t.robcoHintLine, variant: 'muted' }]);
         terminalInput.placeholder = 'PASSWORD...';
+        updateGhostPreview();
         terminalOutput.scrollTop = 0;
     }
 
-    // --- 12. Terminal ---
+    // --- 12. Terminal, Prévia Inline e Atalhos ---
     function openTerminal() {
         setMobileSidebar(false);
         closeSettings();
         closeTriviaModal();
         terminalModal.hidden = false;
         terminalInput.focus();
+        updateGhostPreview();
     }
 
     function closeTerminal() {
@@ -1207,6 +1299,46 @@
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
     }
 
+    function clearTerminalScreen() {
+        if (pendingMatrixChoice) return;
+        terminalOutput.innerHTML = '';
+        terminalInput.focus();
+    }
+
+    function cancelTerminalAction() {
+        if (pendingMatrixChoice) return;
+        const t = translations[currentLang];
+        const prefix = terminalPrompt ? terminalPrompt.textContent : '$';
+
+        if (authStep) {
+            const shown = authStep === 'password' ? '*'.repeat(terminalInput.value.length) : terminalInput.value;
+            appendTerminalLine(`${prefix} ${shown}^C`, 'muted');
+            terminalInput.value = '';
+            authStep = null;
+            pendingAuthEmail = '';
+            terminalInput.type = 'text';
+            terminalInput.placeholder = 'help';
+            updateTerminalChrome();
+            updateGhostPreview();
+            terminalInput.focus();
+            return;
+        }
+
+        appendTerminalLine(`${prefix} ${terminalInput.value}^C`, 'muted');
+        terminalInput.value = '';
+        updateGhostPreview();
+
+        if (pendingThemeReset) {
+            pendingThemeReset = false;
+        } else if (robcoGame) {
+            robcoGame.boardEl.classList.add('is-finished');
+            robcoGame = null;
+            terminalInput.placeholder = 'help';
+            appendTerminalLine(t.robcoAborted, 'muted');
+        }
+        terminalInput.focus();
+    }
+
     terminalBtn.addEventListener('click', openTerminal);
     terminalClose.addEventListener('click', closeTerminal);
 
@@ -1216,23 +1348,230 @@
         }
     });
 
+    // Clicar dentro da janela do terminal devolve o foco para a barra de digitação
+    terminalWindow.addEventListener('click', (e) => {
+        if (e.target.closest('button, .robco-token')) return;
+        const selection = window.getSelection();
+        if (selection && selection.toString().length > 0) return;
+        terminalInput.focus();
+    });
+
+    terminalInput.addEventListener('input', updateGhostPreview);
+    terminalInput.addEventListener('scroll', () => {
+        ghostOverlay.scrollLeft = terminalInput.scrollLeft;
+    });
+
+    terminalInput.addEventListener('keydown', (e) => {
+        // Tab: completa a sugestão ou mostra opções múltiplas uma vez
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            if (e.repeat || !window.TerminalFS || pendingMatrixChoice || pendingThemeReset || robcoGame || authStep) return;
+
+            let listLine = null;
+            const completed = window.TerminalFS.autocomplete(terminalInput.value, {
+                lang: currentLang,
+                unlockedThemes,
+                isAdmin: isAdminSession,
+                appendLine: (line) => {
+                    listLine = line;
+                }
+            });
+
+            if (typeof completed === 'string') {
+                terminalInput.value = completed;
+                updateGhostPreview();
+            } else if (listLine) {
+                const lastLine = terminalOutput.lastElementChild;
+                if (!lastLine || lastLine.textContent !== listLine) {
+                    appendTerminalLine(listLine, 'muted');
+                }
+            }
+            return;
+        }
+
+        // Seta direita no final da linha: aceita a prévia fantasma
+        if (e.key === 'ArrowRight' && currentGhostSuggestion) {
+            const pos = terminalInput.selectionStart ?? terminalInput.value.length;
+            if (pos === terminalInput.value.length) {
+                e.preventDefault();
+                terminalInput.value = currentGhostSuggestion;
+                updateGhostPreview();
+                return;
+            }
+        }
+
+        // Setas cima/baixo: histórico de comandos
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            if (!window.TerminalFS || pendingMatrixChoice || pendingThemeReset || robcoGame || authStep) return;
+            const entry = window.TerminalFS.navigateHistory(e.key === 'ArrowUp' ? 1 : -1);
+            if (entry !== null) {
+                e.preventDefault();
+                terminalInput.value = entry;
+                terminalInput.setSelectionRange(entry.length, entry.length);
+                updateGhostPreview();
+            }
+            return;
+        }
+
+        // Atalhos de edição na barra de digitação
+        if (e.ctrlKey && !e.metaKey && !e.altKey) {
+            const key = e.key.toLowerCase();
+
+            // Ctrl + A: início da linha
+            if (key === 'a') {
+                e.preventDefault();
+                terminalInput.setSelectionRange(0, 0);
+                return;
+            }
+
+            // Ctrl + E: fim da linha
+            if (key === 'e') {
+                e.preventDefault();
+                const len = terminalInput.value.length;
+                terminalInput.setSelectionRange(len, len);
+                return;
+            }
+
+            // Ctrl + U: apaga do cursor até o início
+            if (key === 'u') {
+                e.preventDefault();
+                const pos = terminalInput.selectionStart ?? terminalInput.value.length;
+                terminalInput.value = terminalInput.value.slice(pos);
+                terminalInput.setSelectionRange(0, 0);
+                updateGhostPreview();
+                return;
+            }
+
+            // Ctrl + K: apaga do cursor até o fim
+            if (key === 'k') {
+                e.preventDefault();
+                const pos = terminalInput.selectionStart ?? terminalInput.value.length;
+                terminalInput.value = terminalInput.value.slice(0, pos);
+                terminalInput.setSelectionRange(pos, pos);
+                updateGhostPreview();
+                return;
+            }
+
+            // Ctrl + Backspace: apaga a palavra anterior ao cursor
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+                const pos = terminalInput.selectionStart ?? terminalInput.value.length;
+                const before = terminalInput.value.slice(0, pos);
+                const after = terminalInput.value.slice(pos);
+                const updatedBefore = before.replace(/\S+\s*$/, '');
+                terminalInput.value = updatedBefore + after;
+                terminalInput.setSelectionRange(updatedBefore.length, updatedBefore.length);
+                updateGhostPreview();
+            }
+        }
+    });
+
+    // Atalhos globais quando o terminal está aberto (mesmo sem foco no input)
     document.addEventListener('keydown', (e) => {
+        if (!terminalModal.hidden) {
+            if (e.key === 'Escape' && !pendingMatrixChoice) {
+                const adminModal = document.getElementById('termlink-admin-modal');
+                if (adminModal) {
+                    adminModal.remove();
+                    return;
+                }
+                closeTerminal();
+                return;
+            }
+
+            if (e.ctrlKey && !e.metaKey && !e.altKey) {
+                const key = e.key.toLowerCase();
+                if (key === 'l') {
+                    e.preventDefault();
+                    clearTerminalScreen();
+                    return;
+                }
+                if (key === 'c') {
+                    const selection = window.getSelection();
+                    if (!selection || selection.toString().length === 0) {
+                        e.preventDefault();
+                        cancelTerminalAction();
+                        return;
+                    }
+                }
+            }
+
+            // Se começar a digitar com o terminal aberto e o input desfocado, foca automaticamente
+            if (
+                document.activeElement !== terminalInput &&
+                !document.getElementById('termlink-admin-modal') &&
+                !terminalInput.disabled &&
+                e.key.length === 1 &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.altKey
+            ) {
+                terminalInput.focus();
+            }
+            return;
+        }
+
         if (e.key === 'Escape') {
-            if (!terminalModal.hidden && !pendingMatrixChoice) closeTerminal();
+            const adminModal = document.getElementById('termlink-admin-modal');
+            if (adminModal) adminModal.remove();
             if (!settingsModal.hidden) closeSettings();
             if (!triviaModal.hidden) closeTriviaModal();
             setMobileSidebar(false);
         }
     });
 
-    terminalForm.addEventListener('submit', (e) => {
+    terminalForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const t = translations[currentLang];
+
+        // 0. Fluxo interativo de login (não salva e-mail/senha no histórico)
+        if (authStep === 'email') {
+            const email = terminalInput.value.trim();
+            if (!email) return;
+
+            pendingAuthEmail = email;
+            appendTerminalLine(`Email: ${pendingAuthEmail}`);
+            authStep = 'password';
+            terminalInput.value = '';
+            terminalInput.type = 'password';
+            terminalInput.placeholder = '••••••••';
+            updateTerminalChrome();
+            updateGhostPreview();
+            return;
+        }
+
+        if (authStep === 'password') {
+            const password = terminalInput.value;
+            if (!password) return;
+
+            const emailToUse = pendingAuthEmail;
+            appendTerminalLine(`Password: ${'*'.repeat(password.length)}`);
+
+            authStep = null;
+            pendingAuthEmail = '';
+            terminalInput.value = '';
+            terminalInput.type = 'text';
+            terminalInput.placeholder = 'help';
+            updateTerminalChrome();
+            updateGhostPreview();
+
+            appendTerminalLine(t.authAuthenticating, 'muted');
+            try {
+                const user = await window.PortfolioAdmin.login(emailToUse, password);
+                isAdminSession = true;
+                updateTerminalChrome();
+                appendTerminalLine(`${t.authSuccessPrefix} ${user.email}. ${t.authSuccessSuffix}`, 'accent');
+            } catch (err) {
+                appendTerminalLine(`${t.authFailedPrefix} ${err.message}`, 'muted');
+            }
+            return;
+        }
+
         const raw = terminalInput.value.trim();
         if (!raw) return;
 
-        const t = translations[currentLang];
         const cmd = raw.toLowerCase().replace(/\s+/g, ' ');
-        const prefix = htmlEl.getAttribute('data-theme') === 'fallout' ? '>' : '$';
+        const prefix = terminalPrompt ? terminalPrompt.textContent : '$';
 
         // 1. Escolha pendente da Pílula Azul / Vermelha
         if (pendingMatrixChoice) {
@@ -1242,6 +1581,7 @@
                 handleMatrixPillChoice('red');
             }
             terminalInput.value = '';
+            updateGhostPreview();
             return;
         }
 
@@ -1264,6 +1604,7 @@
             }
 
             terminalInput.value = '';
+            updateGhostPreview();
             return;
         }
 
@@ -1279,7 +1620,7 @@
                 robcoGame = null;
                 terminalInput.placeholder = 'help';
                 applyTheme('default');
-                appendTerminalLine(`$ ${raw}`);
+                appendTerminalLine(`${terminalPrompt.textContent} ${raw}`);
                 appendTerminalLine(`${t.termThemeApplied} ${getThemeDisplayName('default')}.`, 'accent');
             } else if (cmd === 'debug themes') {
                 robcoGame.boardEl.classList.add('is-finished');
@@ -1292,12 +1633,20 @@
                 handleRobcoGuess(raw, robcoGame);
             }
             terminalInput.value = '';
+            updateGhostPreview();
             return;
+        }
+
+        // Registra no histórico da sessão
+        if (window.TerminalFS) {
+            window.TerminalFS.recordHistory(raw);
         }
 
         // 4. Encerrar e resetar o terminal (quit / exit)
         if (cmd === 'exit' || cmd === 'quit') {
             terminalInput.value = '';
+            if (window.TerminalFS) window.TerminalFS.resetCwd();
+            updateTerminalChrome();
             resetTerminalOutput();
             closeTerminal();
             return;
@@ -1306,7 +1655,31 @@
         // 5. Comandos normais do Terminal
         appendTerminalLine(`${prefix} ${raw}`);
 
-        if (cmd === 'ping') {
+        if (cmd === 'login' || cmd === 'su') {
+            if (isAdminSession) {
+                appendTerminalLine(t.authAlreadyLogged, 'accent');
+            } else {
+                authStep = 'email';
+                pendingAuthEmail = '';
+                terminalInput.type = 'text';
+                terminalInput.placeholder = 'admin@email.com';
+                updateTerminalChrome();
+            }
+        } else if (cmd === 'admin') {
+            const opened = window.PortfolioAdmin && (await window.PortfolioAdmin.openAdminPanel());
+            if (!opened) {
+                appendTerminalLine(t.adminDenied, 'muted');
+            } else {
+                appendTerminalLine(t.adminOpened, 'accent');
+            }
+        } else if (cmd === 'logout') {
+            if (window.PortfolioAdmin) {
+                await window.PortfolioAdmin.logout();
+            }
+            isAdminSession = false;
+            updateTerminalChrome();
+            appendTerminalLine(t.logoutDone, 'accent');
+        } else if (cmd === 'ping') {
             appendTerminalLine('pong', 'accent');
         } else if (cmd === 'pong') {
             appendTerminalLine('ping', 'accent');
@@ -1353,16 +1726,32 @@
             appendTerminalLine(t.termResetConfirm, 'accent');
         } else if (cmd === 'debug' || cmd.startsWith('debug ')) {
             appendTerminalLine(t.termDebugInvalid, 'muted');
+        } else if (cmd === 'clear') {
+            terminalOutput.innerHTML = '';
+        } else if (window.TerminalFS && window.TerminalFS.exec(raw, {
+            lang: currentLang,
+            appendLine: appendTerminalLine,
+            outputEl: terminalOutput,
+            unlockedThemes,
+            isAdmin: isAdminSession,
+            updateChrome: () => updateTerminalChrome()
+        })) {
+            // Tratado pelo módulo terminal-fs.js
         } else if (cmd === 'help') {
             const helpKey = unlockedThemes.includes('fallout') ? 'termHelpFallout' : 'termHelp';
             appendTerminalLine(t[helpKey], 'muted');
-        } else if (cmd === 'clear') {
-            terminalOutput.innerHTML = '';
         } else {
             appendTerminalLine(t.termUnknown, 'muted');
         }
 
         terminalInput.value = '';
+        updateGhostPreview();
+    });
+
+    window.addEventListener('portfolio:auth-changed', (e) => {
+        isAdminSession = Boolean(e.detail?.authenticated);
+        updateTerminalChrome();
+        updateGhostPreview();
     });
 
     // Inicialização
@@ -1381,4 +1770,11 @@
     updateRioClock();
     setInterval(updateRioClock, 15000);
     restartTriviaTimer();
+
+    if (window.PortfolioAdmin) {
+        window.PortfolioAdmin.isAuthenticated().then((authenticated) => {
+            isAdminSession = authenticated;
+            updateTerminalChrome();
+        });
+    }
 })();

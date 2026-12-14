@@ -335,3 +335,67 @@
         font-size: 0.75rem;
     }
 }
+
+/* =========================================
+   PRÉVIA INLINE DE AUTOCOMPLETAR (GHOST TEXT)
+   ========================================= */
+.terminal-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+.terminal-input-wrap #terminal-input {
+    width: 100%;
+    position: relative;
+    z-index: 1;
+    padding: 0;
+}
+
+.terminal-ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    white-space: pre;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.terminal-ghost-typed {
+    color: transparent;
+}
+
+.terminal-ghost-hint {
+    color: var(--term-muted);
+    opacity: 0.45;
+}
+
+/* =========================================
+   LAYOUT EM COLUNAS DO COMANDO HELP
+   ========================================= */
+.help-row {
+    display: grid;
+    grid-template-columns: 175px 1fr;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.help-cmd {
+    color: var(--term-accent);
+    font-weight: 600;
+}
+
+.help-desc {
+    color: var(--term-muted);
+}
+
+@media (max-width: 640px) {
+    .help-row {
+        grid-template-columns: 140px 1fr;
+    }
+}

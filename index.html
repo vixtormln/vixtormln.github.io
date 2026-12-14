@@ -7,10 +7,10 @@
     <title>Victor Manoel | Portfólio</title>
 
     <!-- Estilos do portfólio -->
-    <link rel="stylesheet" href="style.css">
-	<link rel="stylesheet" href="about.css">
-	<link rel="stylesheet" href="settings.css">
-	<link rel="stylesheet" href="terminal.css">
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="about.css?v=2">
+    <link rel="stylesheet" href="settings.css?v=2">
+    <link rel="stylesheet" href="terminal.css?v=2">
 
     <!-- Módulo do Pet -->
     <link rel="stylesheet" href="pet.css">
@@ -193,17 +193,17 @@
                         </span>
 
                         <div>
-                            <h3 class="book-title" data-i18n="bookTitle">O Guia do Mochileiro das Galáxias</h3>
-                            <p class="book-author" data-i18n="bookAuthor">por Douglas Adams</p>
+                            <h3 class="book-title" id="book-title">O Guia do Mochileiro das Galáxias</h3>
+                            <p class="book-author" id="book-author">por Douglas Adams</p>
                         </div>
 
                         <div class="book-progress">
                             <div class="book-progress-meta">
                                 <span data-i18n="bookProgressLabel">Progresso</span>
-                                <strong>42%</strong>
+                                <strong id="book-progress-text">42%</strong>
                             </div>
-                            <div class="book-progress-track" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100">
-                                <div class="book-progress-fill" style="width: 42%;"></div>
+                            <div class="book-progress-track" id="book-progress-track" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100">
+                                <div class="book-progress-fill" id="book-progress-bar" style="width: 42%;"></div>
                             </div>
                         </div>
                     </div>
@@ -270,7 +270,7 @@
                 <span class="trivia-tag" id="trivia-tag">Músicas</span>
 
                 <p class="trivia-text" id="trivia-text">
-                    Minhas bandas favoritas são Deftones e My Chemical Romance — trilha sonora oficial enquanto programo ou mexo em projetos.
+                    Minhas bandas favoritas são Deftones e My Chemical Romance.
                 </p>
 
                 <div class="trivia-dots" id="trivia-dots"></div>
@@ -450,6 +450,9 @@
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="terminal-fs.js"></script>
     <script src="app.js"></script>
     <script src="pet.js"></script>
 </body>
