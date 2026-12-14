@@ -1,0 +1,153 @@
+/* =========================================
+   MODAL CENTRAL DE CONFIGURAÇÕES
+   ========================================= */
+.settings-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    animation: modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.settings-header h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.settings-body {
+    padding: 20px;
+}
+
+.group-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.swatch-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 6px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.swatch-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.swatch-card.active {
+    border-color: var(--accent);
+    background-color: var(--surface-hover);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Círculo de prévia bipartido (fundo + destaque) */
+.color-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--c1) 52%, var(--c2) 52%);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.swatch-name {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* Tema Bloqueado */
+.swatch-card.locked {
+    opacity: 0.58;
+}
+
+.swatch-card.locked .color-circle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.lock-icon {
+    position: relative;
+    z-index: 1;
+    color: #ffffff;
+}
+
+.swatch-card:not(.locked) .lock-icon {
+    display: none;
+}
+
+.swatch-card.shake {
+    animation: card-shake 0.35s ease;
+}
+
+@keyframes card-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.settings-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin: 18px 0;
+}
+
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+/* =========================================
+   RESPONSIVO (CONFIGURAÇÕES)
+   ========================================= */
+@media (max-width: 640px) {
+    .swatch-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -1,0 +1,337 @@
+/* =========================================
+   TERMINAL INTERATIVO (REDIMENSIONÁVEL NO PC)
+   ========================================= */
+.terminal-window {
+    --term-bg: #0d1117;
+    --term-header-bg: #161b22;
+    --term-border: #30363d;
+    --term-text: #e6edf3;
+    --term-muted: #8b949e;
+    --term-accent: #3fb950;
+    --term-glow: none;
+
+    width: min(680px, 92vw);
+    height: 440px;
+    min-width: 380px;
+    min-height: 300px;
+    max-width: 94vw;
+    max-height: 86vh;
+    resize: both;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--term-bg);
+    color: var(--term-text);
+    border: 1px solid var(--term-border);
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), var(--term-glow);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.86rem;
+    animation: modal-pop 0.18s ease;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Glitch no Terminal ao escolher a Pílula Vermelha */
+.terminal-window.is-glitching {
+    animation: terminal-redpill-glitch 0.58s steps(2, end);
+    border-color: #ef4444;
+    box-shadow: -4px 0 24px rgba(239, 68, 68, 0.55), 4px 0 24px rgba(59, 130, 246, 0.55);
+}
+
+@keyframes terminal-redpill-glitch {
+    0%   { transform: translate(0); }
+    20%  { transform: translate(-6px, 3px) skewX(-4deg); }
+    40%  { transform: translate(6px, -3px) skewX(4deg); }
+    60%  { transform: translate(-4px, -2px) skewX(-2deg); }
+    80%  { transform: translate(4px, 2px) skewX(2deg); }
+    100% { transform: translate(0); }
+}
+
+/* Terminal estilo RobCo Termlink / Pip-Boy (apenas no tema Fallout) */
+[data-theme="fallout"] .terminal-window {
+    --term-bg: #120b04;
+    --term-header-bg: #1f1307;
+    --term-border: #ffb000;
+    --term-text: #ffb000;
+    --term-muted: #b87414;
+    --term-accent: #ffd166;
+    --term-glow: 0 0 28px rgba(255, 176, 0, 0.22);
+    text-shadow: 0 0 6px rgba(255, 176, 0, 0.35);
+}
+
+/* Terminal estilo Matrix (apenas no tema Matrix) */
+[data-theme="matrix"] .terminal-window {
+    --term-bg: #030704;
+    --term-header-bg: #081209;
+    --term-border: #173d1a;
+    --term-text: #00ff41;
+    --term-muted: #009926;
+    --term-accent: #39ff14;
+    --term-glow: 0 0 24px rgba(0, 255, 65, 0.16);
+}
+
+.terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background-color: var(--term-header-bg);
+    border-bottom: 1px solid var(--term-border);
+    flex-shrink: 0;
+}
+
+.terminal-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.dot-red { background: #ff5f56; }
+.dot-yellow { background: #ffbd2e; }
+.dot-green { background: #27c93f; }
+
+[data-theme="fallout"] .dot,
+[data-theme="matrix"] .dot {
+    background: var(--term-muted);
+}
+
+[data-theme="fallout"] .dot-green,
+[data-theme="matrix"] .dot-green {
+    background: var(--term-text);
+}
+
+.terminal-title {
+    margin-left: 6px;
+    font-size: 0.78rem;
+    color: var(--term-muted);
+}
+
+.terminal-window .modal-close {
+    color: var(--term-muted);
+    transition: opacity 1.8s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.terminal-window .modal-close:hover {
+    color: var(--term-text);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Apaga gradualmente o botão X durante a escolha da pílula Matrix */
+.terminal-window.is-matrix-choice .modal-close {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.terminal-body {
+    flex: 1;
+    min-height: 180px;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.term-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.48;
+}
+
+.term-line.muted {
+    color: var(--term-muted);
+}
+
+.term-line.accent {
+    color: var(--term-accent);
+    font-weight: 700;
+}
+
+/* =========================================
+   ESCOLHA MATRIX (PÍLULA AZUL VS VERMELHA)
+   ========================================= */
+.matrix-choice-stage {
+    margin: auto;
+    padding: 16px 12px;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    animation: view-fade-down 0.28s ease;
+}
+
+.matrix-choice-prompt {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--term-accent);
+    line-height: 1.5;
+}
+
+.matrix-pill-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.pill-btn {
+    padding: 8px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pill-btn:hover {
+    transform: translateY(-2px);
+}
+
+.pill-btn:active {
+    transform: scale(0.96);
+}
+
+.pill-blue {
+    background-color: rgba(37, 99, 235, 0.22);
+    border-color: #3b82f6;
+    color: #93c5fd;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+}
+
+.pill-blue:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.6);
+}
+
+.pill-red {
+    background-color: rgba(220, 38, 38, 0.22);
+    border-color: #ef4444;
+    color: #fca5a5;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+}
+
+.pill-red:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+}
+
+/* =========================================
+   MINIGAME ROBCO TERMLINK (PASSWORD REQUIRED)
+   ========================================= */
+.robco-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+    margin: 6px 0;
+    padding: 8px 10px;
+    border: 1px dashed var(--term-border);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 0.78rem;
+    transition: opacity 0.2s ease;
+}
+
+.robco-board.is-finished {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.robco-feedback {
+    min-height: 3.9em;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 2px;
+}
+
+.robco-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.robco-addr {
+    color: var(--term-muted);
+    user-select: none;
+}
+
+.robco-cells {
+    letter-spacing: 0.05em;
+}
+
+.robco-token {
+    cursor: pointer;
+    padding: 0 2px;
+    border-radius: 3px;
+    font-weight: 700;
+    color: var(--term-accent);
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.robco-token:hover {
+    background-color: var(--term-text);
+    color: var(--term-bg);
+    text-shadow: none;
+}
+
+.robco-token.used {
+    opacity: 0.35;
+    pointer-events: none;
+    text-decoration: line-through;
+}
+
+.terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--term-border);
+    background-color: var(--term-bg);
+    flex-shrink: 0;
+}
+
+.prompt {
+    color: var(--term-accent);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#terminal-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--term-text);
+}
+
+/* =========================================
+   RESPONSIVO (TERMINAL)
+   ========================================= */
+@media (max-width: 640px) {
+    .terminal-window {
+        width: 100%;
+        height: 390px;
+        min-width: 0;
+        resize: none;
+    }
+
+    .robco-board {
+        grid-template-columns: 1fr;
+        font-size: 0.75rem;
+    }
+}

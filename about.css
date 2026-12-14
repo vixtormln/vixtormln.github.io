@@ -1,0 +1,500 @@
+/* =========================================
+   BENTO GRID (ABA SOBRE: LIVRO + MAPA)
+   ========================================= */
+.about-grid {
+    margin-top: 22px;
+    max-width: 680px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.bento-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    min-height: 222px;
+    transition: border-color 0.22s ease, background-color 0.25s ease;
+}
+
+.bento-card:hover {
+    border-color: var(--accent);
+}
+
+.card-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    width: fit-content;
+}
+
+/* --- Card 1: O que estou lendo --- */
+.book-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.book-info {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    padding-right: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.book-title {
+    margin-top: 12px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.book-author {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.book-progress {
+    margin-top: 16px;
+}
+
+.book-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.book-progress-meta strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.book-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--bg);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.book-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--accent);
+    transition: width 0.35s ease, background-color 0.25s ease;
+}
+
+/* Capa encaixada no canto inferior direito */
+.book-cover-corner {
+    position: absolute;
+    right: -12px;
+    bottom: -30px;
+    width: 116px;
+    height: 170px;
+    border-radius: 6px 10px 10px 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        -6px 8px 18px rgba(0, 0, 0, 0.48),
+        inset 3px 0 6px rgba(255, 255, 255, 0.16);
+    transform-origin: bottom right;
+    transform: rotate(14deg);
+    z-index: 1;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-card:hover .book-cover-corner {
+    transform: translate(-18px, -40px) rotate(2deg) scale(1.04);
+    box-shadow:
+        -12px 16px 28px rgba(0, 0, 0, 0.72),
+        inset 2px 0 5px rgba(255, 255, 255, 0.24);
+}
+
+.book-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* --- Card 2: Localização com Mapa Vetorial do Brasil --- */
+.location-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.location-map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.map-neighbor {
+    fill: var(--surface-hover);
+    stroke: var(--border);
+    stroke-width: 1;
+    opacity: 0.38;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.map-brazil {
+    fill: var(--surface-hover);
+    stroke: var(--border);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.map-grid-line {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 0.75;
+    opacity: 0.55;
+}
+
+.map-pin-dot {
+    fill: var(--accent);
+    transition: fill 0.25s ease;
+}
+
+.map-pin-pulse {
+    fill: var(--accent);
+    opacity: 0.35;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: map-pin-radar 2.4s ease-out infinite;
+}
+
+@keyframes map-pin-radar {
+    0%   { transform: scale(0.35); opacity: 0.75; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+.location-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.time-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--badge-text);
+    box-shadow: 0 0 6px var(--badge-text);
+}
+
+.location-badge {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background-color: var(--pane-bg);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+}
+
+.location-badge strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+}
+
+.location-badge span {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+/* =========================================
+   BANNER ROTATIVO DE CURIOSIDADES
+   ========================================= */
+.trivia-banner {
+    margin-top: 14px;
+    padding: 20px 22px;
+    max-width: 680px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s ease, background-color 0.25s ease;
+}
+
+.trivia-banner:hover {
+    border-color: var(--accent);
+}
+
+.trivia-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.trivia-categories {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.trivia-cat-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.trivia-cat-btn:hover {
+    color: var(--text);
+}
+
+.trivia-cat-btn.active {
+    background-color: var(--surface-hover);
+    color: var(--accent);
+}
+
+.trivia-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+}
+
+.trivia-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trivia-view-all-btn {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.trivia-view-all-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background-color: var(--surface-hover);
+}
+
+.trivia-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.trivia-arrow:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background-color: var(--surface-hover);
+}
+
+.trivia-text {
+    font-size: 0.94rem;
+    color: var(--text);
+    min-height: 3.8em;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.trivia-text.is-fading {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+.trivia-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trivia-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--border);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.trivia-dot.active {
+    width: 18px;
+    background-color: var(--accent);
+}
+
+/* =========================================
+   MODAL DE TODAS AS CURIOSIDADES (ABAS)
+   ========================================= */
+.trivia-modal-card {
+    width: 100%;
+    max-width: 560px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+    overflow: hidden;
+    animation: modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.browser-tab-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 14px 0 14px;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.browser-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.browser-tab {
+    position: relative;
+    bottom: -1px;
+    padding: 8px 16px;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.browser-tab:hover {
+    color: var(--text);
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.browser-tab.active {
+    background-color: var(--surface);
+    color: var(--accent);
+    border-color: var(--border);
+}
+
+.browser-tab-bar .modal-close {
+    margin-bottom: 6px;
+}
+
+.trivia-modal-body {
+    padding: 18px 20px;
+    max-height: 62vh;
+    overflow-y: auto;
+}
+
+.trivia-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.trivia-row-item {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.15s ease;
+}
+
+.trivia-row-item:hover {
+    border-color: var(--accent);
+}
+
+.trivia-row-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+}
+
+.trivia-row-text {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.55;
+}
+
+/* =========================================
+   RESPONSIVO (ABA SOBRE)
+   ========================================= */
+@media (max-width: 720px) {
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+}
