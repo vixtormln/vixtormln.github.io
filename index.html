@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="default">
 <head>
+    <script>
+    (function () {
+        const host = window.location.hostname;
+        const redirectHosts = ['vixtormln.github.io', 'vixtormln.vercel.app'];
+        if (redirectHosts.includes(host)) {
+            window.location.replace(
+                'https://vmln.vercel.app' +
+                window.location.pathname +
+                window.location.search +
+                window.location.hash
+            );
+        }
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark light">
