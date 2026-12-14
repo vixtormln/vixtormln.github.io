@@ -173,7 +173,7 @@
     };
 
     // Curiosidades divididas entre "Sobre mim" e "Sobre o site"
-    const triviaItems = {
+    const defaultTriviaItems = {
         pt: {
             me: [
                 {
@@ -227,6 +227,8 @@
             ]
         }
     };
+
+    let triviaItems = JSON.parse(JSON.stringify(defaultTriviaItems));
 
     const themeLabels = {
         default: 'Padrão',
@@ -433,7 +435,13 @@
 
     document.addEventListener('click', (e) => {
         if (window.innerWidth > 640 && !document.body.classList.contains('sidebar-collapsed')) {
-            if (!sidebar.contains(e.target) && settingsModal.hidden && terminalModal.hidden && triviaModal.hidden) {
+            if (
+                !sidebar.contains(e.target) &&
+                settingsModal.hidden &&
+                terminalModal.hidden &&
+                triviaModal.hidden &&
+                !document.getElementById('portfolio-admin-modal')
+            ) {
                 applySidebarState(true);
             }
         }
@@ -532,7 +540,13 @@
     let wheelResetTimer = null;
 
     window.addEventListener('wheel', (e) => {
-        if (!settingsModal.hidden || !terminalModal.hidden || !triviaModal.hidden || sidebar.classList.contains('mobile-open')) {
+        if (
+            !settingsModal.hidden ||
+            !terminalModal.hidden ||
+            !triviaModal.hidden ||
+            document.getElementById('portfolio-admin-modal') ||
+            sidebar.classList.contains('mobile-open')
+        ) {
             return;
         }
 
@@ -572,13 +586,21 @@
 
     function renderTrivia(index, animate = true) {
         const langGroup = triviaItems[currentLang] || triviaItems.pt;
-        const list = langGroup[triviaCategory] || langGroup.me;
-        triviaIndex = (index + list.length) % list.length;
-        const item = list[triviaIndex];
+        const list = langGroup[triviaCategory] || langGroup.me || [];
 
         triviaCatButtons.forEach((btn) => {
             btn.classList.toggle('active', btn.dataset.triviaCat === triviaCategory);
         });
+
+        if (list.length === 0) {
+            triviaTag.textContent = '';
+            triviaText.textContent = '';
+            triviaDotsContainer.innerHTML = '';
+            return;
+        }
+
+        triviaIndex = (index + list.length) % list.length;
+        const item = list[triviaIndex];
 
         const updateContent = () => {
             triviaTag.textContent = item.tag;
@@ -610,7 +632,7 @@
     function renderTriviaModal(cat = triviaModalCategory) {
         triviaModalCategory = cat;
         const langGroup = triviaItems[currentLang] || triviaItems.pt;
-        const list = langGroup[cat] || langGroup.me;
+        const list = langGroup[cat] || langGroup.me || [];
 
         triviaModalTabs.forEach((tab) => {
             tab.classList.toggle('active', tab.dataset.modalCat === cat);
@@ -1239,7 +1261,7 @@
                 token.addEventListener('click', () => handleRobcoGuess(word, session));
                 wordElements.set(word, token);
                 cellsEl.appendChild(token);
-                cellsEl.append(document.createTextNode(randomJunk(postLen)));
+                cellsEl.appendChild(document.createTextNode(randomJunk(postLen)));
             } else if (bracketRows.has(r)) {
                 const brk = bracketRows.get(r);
                 const preLen = Math.floor(Math.random() * (12 - brk.length));
@@ -1251,7 +1273,7 @@
                 token.textContent = brk;
                 token.addEventListener('click', () => handleRobcoBracket(token, session));
                 cellsEl.appendChild(token);
-                cellsEl.append(document.createTextNode(randomJunk(postLen)));
+                cellsEl.appendChild(document.createTextNode(randomJunk(postLen)));
             } else {
                 cellsEl.textContent = randomJunk(12);
             }
@@ -1470,7 +1492,7 @@
     document.addEventListener('keydown', (e) => {
         if (!terminalModal.hidden) {
             if (e.key === 'Escape' && !pendingMatrixChoice) {
-                const adminModal = document.getElementById('termlink-admin-modal');
+                const adminModal = document.getElementById('portfolio-admin-modal');
                 if (adminModal) {
                     adminModal.remove();
                     return;
@@ -1499,7 +1521,7 @@
             // Se começar a digitar com o terminal aberto e o input desfocado, foca automaticamente
             if (
                 document.activeElement !== terminalInput &&
-                !document.getElementById('termlink-admin-modal') &&
+                !document.getElementById('portfolio-admin-modal') &&
                 !terminalInput.disabled &&
                 e.key.length === 1 &&
                 !e.ctrlKey &&
@@ -1512,7 +1534,7 @@
         }
 
         if (e.key === 'Escape') {
-            const adminModal = document.getElementById('termlink-admin-modal');
+            const adminModal = document.getElementById('portfolio-admin-modal');
             if (adminModal) adminModal.remove();
             if (!settingsModal.hidden) closeSettings();
             if (!triviaModal.hidden) closeTriviaModal();
@@ -1753,6 +1775,50 @@
         updateTerminalChrome();
         updateGhostPreview();
     });
+
+    // Ponte de sincronização remota (Supabase -> UI)
+    window.PortfolioUI = {
+        getDefaultTrivia() {
+            return JSON.parse(JSON.stringify(defaultTriviaItems));
+        },
+        applyRemoteState(data) {
+            if (!data) return;
+
+            if (data.location_country_pt) {
+                translations.pt.locationCountry = data.location_country_pt;
+            }
+            if (data.location_country_en) {
+                translations.en.locationCountry = data.location_country_en;
+            }
+            if (data.location_region) {
+                translations.pt.locationRegion = data.location_region;
+                translations.en.locationRegion = data.location_region;
+            }
+
+            const countryEl = document.getElementById('location-country');
+            const regionEl = document.getElementById('location-region');
+            if (countryEl) countryEl.textContent = translations[currentLang].locationCountry;
+            if (regionEl) regionEl.textContent = translations[currentLang].locationRegion;
+
+            if (data.trivia_items && typeof data.trivia_items === 'object') {
+                ['pt', 'en'].forEach((lang) => {
+                    ['me', 'site'].forEach((cat) => {
+                        if (Array.isArray(data.trivia_items?.[lang]?.[cat])) {
+                            triviaItems[lang][cat] = data.trivia_items[lang][cat].map((item) => ({
+                                tag: String(item.tag || ''),
+                                text: String(item.text || '')
+                            }));
+                        }
+                    });
+                });
+
+                renderTrivia(0, false);
+                if (!triviaModal.hidden) {
+                    renderTriviaModal(triviaModalCategory);
+                }
+            }
+        }
+    };
 
     // Inicialização
     const savedSidebarCollapsed = localStorage.getItem(SIDEBAR_KEY) === 'true';
