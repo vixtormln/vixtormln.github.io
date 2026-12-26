@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currículo — Victor Manoel de Lima Nepomuceno</title>
+  <style>
+    :root {
+      --cor-primaria: #0f172a;
+      --cor-destaque: #1d4ed8;
+      --cor-texto: #1e293b;
+      --cor-secundaria: #475569;
+      --cor-linha: #cbd5e1;
+      --fundo-tela: #e2e8f0;
+      --margem-pagina: 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--fundo-tela);
+      color: var(--cor-texto);
+      line-height: 1.42;
+      font-size: 9.8pt;
+      padding: 24px 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .pagina-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: var(--margem-pagina);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    header {
+      border-bottom: 2px solid var(--cor-primaria);
+      padding-bottom: 10px;
+      margin-bottom: 13px;
+    }
+
+    h1 {
+      font-size: 18.5pt;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+      margin-bottom: 5px;
+    }
+
+    .contato-linha {
+      font-size: 9.2pt;
+      color: var(--cor-secundaria);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+    }
+
+    .contato-linha a {
+      color: var(--cor-destaque);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contato-linha a:hover {
+      text-decoration: underline;
+    }
+
+    .separador {
+      color: #94a3b8;
+    }
+
+    section {
+      margin-bottom: 12px;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 10.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--cor-primaria);
+      border-bottom: 1px solid var(--cor-linha);
+      padding-bottom: 3px;
+      margin-bottom: 7px;
+    }
+
+    .item {
+      margin-bottom: 8px;
+    }
+
+    .item:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .item-titulo {
+      font-weight: 700;
+      color: var(--cor-primaria);
+      font-size: 9.9pt;
+    }
+
+    .item-titulo a {
+      color: var(--cor-destaque);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .item-data {
+      font-size: 8.8pt;
+      color: var(--cor-secundaria);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .item-subtitulo {
+      font-size: 9.2pt;
+      color: var(--cor-secundaria);
+      margin-bottom: 2px;
+    }
+
+    .item-descricao {
+      font-size: 9.4pt;
+      color: var(--cor-texto);
+    }
+
+    ul {
+      padding-left: 16px;
+    }
+
+    li {
+      margin-bottom: 3.5px;
+      font-size: 9.4pt;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    .credencial {
+      font-size: 8.5pt;
+      color: var(--cor-secundaria);
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .pagina-a4 {
+        width: 210mm;
+        min-height: auto;
+        box-shadow: none;
+        margin: 0;
+        padding: var(--margem-pagina);
+      }
+
+      a {
+        color: var(--cor-primaria) !important;
+        text-decoration: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="pagina-a4">
+    <header>
+      <h1>Victor Manoel de Lima Nepomuceno</h1>
+      <div class="contato-linha">
+        <span>Duque de Caxias, RJ</span>
+        <span class="separador">•</span>
+        <span>(21) 98167-2085</span>
+        <span class="separador">•</span>
+        <a href="mailto:victormanoelln@gmail.com">victormanoelln@gmail.com</a>
+      </div>
+      <div class="contato-linha" style="margin-top: 2px;">
+        <a href="https://www.linkedin.com/in/vixtormln" target="_blank">linkedin.com/in/vixtormln</a>
+        <span class="separador">•</span>
+        <a href="https://github.com/vixtormln" target="_blank">github.com/vixtormln</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Objetivo</h2>
+      <p class="item-descricao">
+        Busco minha primeira oportunidade na área de TI (estágio, suporte ou auxiliar).<br>Tenho disposição para aprender, desenvolver minhas habilidades e contribuir com a equipe.
+      </p>
+    </section>
+
+    <br>
+    <section>
+      <h2>Formação Acadêmica</h2>
+      <div class="item">
+        <div class="item-topo">
+          <span class="item-titulo">Tecnólogo em Análise e Desenvolvimento de Sistemas — Estácio</span>
+          <span class="item-data">Conclusão prevista: jun/2028</span>
+        </div>
+        <div class="item-subtitulo">Cursando (2º semestre)</div>
+      </div>
+    </section>
+
+    <br>
+    <section>
+      <h2>Cursos e Certificações</h2>
+      <ul>
+        <li>
+          <strong>Python Essentials 1</strong> — Cisco Networking Academy
+          <span class="credencial"><br>(dez/2026 • ID: b4d7f335-6053-4dcc-b37c-5ce449ebea15)</span>
+        </li>
+
+
+        <li>
+          <strong>Javascript Essentials 1</strong> — Cisco Networking Academy
+          <span class="credencial"><br>(dez/2026 • Cursando)</span>
+        </li>
+
+        
+        <li>
+          <strong>Github Codespaces</strong> — Enap (Escola Nacional de Administração Pública)
+          <span class="credencial"><br>(dez/2026 • ID: 42cec13a-6d2f-41e1-a847-a39bcdb50f17)</span>
+        </li>
+
+
+        <li>
+          <strong>Learning with Python</strong> — Enap (Escola Nacional de Administração Pública)
+          <span class="credencial"><br>(dez/2026 • ID: 1f331bda-4e3b-4fb4-ae4e-0d6c7439e8a7)</span>
+        </li>
+
+
+      </ul>
+    </section>
+
+    <br>
+    <section>
+      <h2>Experiência Profissional</h2>
+      <div class="item">
+        <div class="item-topo">
+          <span class="item-titulo">Técnico de Informática e Suporte</span>
+          <span class="item-data">Autônomo</span>
+        </div>
+        <p class="item-descricao">
+          Montagem e manutenção de hardware, instalação e configuração de sistemas operacionais e softwares, diagnóstico de falhas e suporte técnico remoto.
+        </p>
+      </div>
+
+      <div class="item">
+        <div class="item-topo">
+          <span class="item-titulo">Garçom de Festas Infantis</span>
+          <span class="item-data">Prestação de Serviços</span>
+        </div>
+        <p class="item-descricao">
+          Comunicação direta com o público, apoio na organização do ambiente, controle de demandas e trabalho em equipe sob ritmo dinâmico.
+        </p>
+      </div>
+    </section>
+
+    <br>
+    <section>
+      <h2>Habilidades Técnicas e Idiomas</h2>
+      <ul>
+        <li>
+          <strong>Linguagens e Banco de Dados (nível básico / em aprendizado):</strong><br>Python, JavaScript, Lua, C, HTML, CSS e SQL.
+        </li>
+
+        
+        <li>
+          <strong>Idiomas:</strong><br>
+          Inglês Intermediário Avançado (B2)
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
